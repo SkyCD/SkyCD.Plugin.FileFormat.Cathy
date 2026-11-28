@@ -11,9 +11,9 @@
         <AssemblyTitle>Cathy Disk Catalog</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.0</Version>
+        <Version>0.1.1</Version>
         <PackageId>SkyCD.Plugin.FileFormat.Cathy</PackageId>
-        <Description>Import Cathy disk catalogs (.caf). Original application https://mtg.sk/rva/</Description>
+        <Description>Import Cathy disk catalogs (.caf).</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>
         <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.Cathy</PackageProjectUrl>
