@@ -11,7 +11,7 @@
         <AssemblyTitle>Cathy Disk Catalog</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.2</Version>
+        <Version>0.1.3</Version>
         <PackageId>SkyCD.Plugin.FileFormat.Cathy</PackageId>
         <Description>Import Cathy disk catalogs (.caf).</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
