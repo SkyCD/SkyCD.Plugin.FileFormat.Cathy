@@ -1,12 +1,14 @@
+using SkyCD.SDK.Properties;
+using SkyCD.SDK.Localization;
+using SkyCD.SDK.Capabilities.Catalog;
+using System.Runtime.CompilerServices;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
-using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.FileFormats;
 using SkyCD.Plugin.FileFormat.Cathy.Exceptions;
 using SkyCD.Plugin.FileFormat.Cathy.Import;
-using SkyCD.Plugin.FileFormat.Cathy.Models;
 using SkyCD.Plugin.FileFormat.Cathy.Parsing;
 
 namespace SkyCD.Plugin.FileFormat.Cathy;
@@ -14,8 +16,15 @@ namespace SkyCD.Plugin.FileFormat.Cathy;
 /// <summary>
 /// File format capability plugin for importing Cathy disk catalog (.caf) files.
 /// </summary>
-public sealed class CathyPlugin : IFileFormatPluginCapability, IContentAwareFileFormatCapability
+public sealed class CathyPlugin : IFileReader, IContentAwareFileFormatCapability
 {
+    public CathyPlugin(ITranslationRegistry registry)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+        registry.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(CathyPlugin).Assembly,
+            "SkyCD.Plugin.FileFormat.Cathy.Translations."));
+    }
+
     public FileFormatDescriptor SupportedFormat =>
         new(
             FormatId: "cathy-caf",
@@ -34,71 +43,40 @@ public sealed class CathyPlugin : IFileFormatPluginCapability, IContentAwareFile
         return CathyParser.IsCathyStream(stream);
     }
 
-    public Task<FileFormatReadResult> ReadAsync(
-        FileFormatReadRequest request,
-        CancellationToken cancellationToken = default)
+    public FileReadResult ReadAsync(string sourcePath, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            request.Progress?.Report(10);
-            var catalog = CathyParser.Parse(request.Source);
-            request.Progress?.Report(50);
-
-            var (flatEntries, summary) = CathyHierarchyBuilder.BuildHierarchy(catalog);
-            request.Progress?.Report(80);
-
-            if (flatEntries.Count == 0 || (flatEntries.Count == 1 && catalog.Entries.Count == 0))
-            {
-                throw new CathyEmptyCatalogException();
-            }
-
-            var payloadRows = new List<Dictionary<string, object?>>(flatEntries.Count);
-            foreach (var node in flatEntries)
-            {
-                var row = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
-                {
-                    ["fullPath"] = node.FullPath,
-                    ["size"] = node.Size,
-                    ["sizeBytes"] = node.Size,
-                    ["kind"] = node.IsDirectory ? "folder" : "file",
-                    ["icon"] = node.IsDirectory ? "folder" : "file"
-                };
-
-                if (!string.IsNullOrWhiteSpace(node.ModifiedDate))
-                {
-                    row["modifiedDate"] = node.ModifiedDate;
-                }
-
-                payloadRows.Add(row);
-            }
-
-            var document = new CathyCatalogDocument(payloadRows, summary);
-            request.Progress?.Report(100);
-
-            return Task.FromResult(new FileFormatReadResult
-            {
-                Success = true,
-                Payload = document
-            });
-        }
-        catch (Exception ex)
-        {
-            return Task.FromResult(new FileFormatReadResult
-            {
-                Success = false,
-                Error = ex.Message
-            });
-        }
+        var metadata = new Dictionary<string, object?>(StringComparer.Ordinal);
+        return new FileReadResult(ReadRecordsAsync(sourcePath, metadata, cancellationToken), metadata);
     }
 
-    public Task<FileFormatWriteResult> WriteAsync(
-        FileFormatWriteRequest request,
-        CancellationToken cancellationToken = default)
+    private static async IAsyncEnumerable<CatalogRecord> ReadRecordsAsync(
+        string sourcePath, Dictionary<string, object?> metadata, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        return Task.FromResult(new FileFormatWriteResult
+        cancellationToken.ThrowIfCancellationRequested();
+        await using var stream = File.OpenRead(sourcePath);
+
+        var catalog = CathyParser.Parse(stream);
+        var (nodes, summary) = CathyHierarchyBuilder.BuildHierarchy(catalog);
+        if (nodes.Count == 0 || (nodes.Count == 1 && catalog.Entries.Count == 0))
+            throw new CathyEmptyCatalogException();
+
+        metadata["importSummary"] = summary;
+        foreach (var node in nodes)
         {
-            Success = false,
-            Error = "Cathy (.caf) catalog export is not supported. Format is read-only."
-        });
+            cancellationToken.ThrowIfCancellationRequested();
+            var properties = new Dictionary<string, object?>();
+            if (node.ModifiedDate is { } modifiedDate)
+                properties[KnownPropertyKeys.LastWriteTime] = modifiedDate;
+
+            yield return new CatalogRecord(node.Id, node.Name,
+                node.ParentId is null ? CatalogRecordKind.Media
+                    : node.IsDirectory ? CatalogRecordKind.Folder : CatalogRecordKind.File)
+            {
+                ParentId = node.ParentId,
+                Path = node.FullPath,
+                Size = node.Size,
+                Properties = properties
+            };
+        }
     }
 }

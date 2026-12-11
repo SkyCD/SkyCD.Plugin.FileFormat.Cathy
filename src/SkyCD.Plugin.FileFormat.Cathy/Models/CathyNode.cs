@@ -11,4 +11,8 @@ public sealed record CathyNode(
     long Size,
     bool IsDirectory,
     string? ModifiedDate,
-    IReadOnlyList<CathyNode> Children);
+    IReadOnlyList<CathyNode> Children)
+{
+    internal string Id { get; init; } = string.Empty;
+    internal string? ParentId { get; init; }
+}

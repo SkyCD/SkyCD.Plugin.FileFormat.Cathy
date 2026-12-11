@@ -120,7 +120,8 @@ public static class CathyHierarchyBuilder
             Size: 0,
             IsDirectory: true,
             ModifiedDate: catalog.Header.CatalogDate?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
-            Children: []));
+            Children: [])
+        { Id = "folder:0" });
 
         void CollectNodes(MutableFolder folder)
         {
@@ -132,7 +133,8 @@ public static class CathyHierarchyBuilder
                     Size: 0,
                     IsDirectory: true,
                     ModifiedDate: null,
-                    Children: []));
+                    Children: [])
+                { Id = $"folder:{sub.FolderId}", ParentId = $"folder:{folder.FolderId}" });
 
                 CollectNodes(sub);
             }
@@ -148,7 +150,8 @@ public static class CathyHierarchyBuilder
                     Size: file.Size,
                     IsDirectory: false,
                     ModifiedDate: file.ModifiedDate?.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
-                    Children: []));
+                    Children: [])
+                { Id = $"file:{totalFiles}", ParentId = $"folder:{folder.FolderId}" });
             }
         }
 
