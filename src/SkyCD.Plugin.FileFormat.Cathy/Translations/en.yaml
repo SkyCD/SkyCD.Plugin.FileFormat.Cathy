@@ -1,0 +1,21 @@
+exceptions:
+  sky_cd:
+    plugin:
+      file_format:
+        cathy:
+          exceptions:
+            cathy_empty_catalog_exception: "The catalog contains no usable entries."
+            cathy_incompatible_version_exception: "The catalog format or version is unsupported."
+            cathy_invalid_file_count_exception: "The catalog contains invalid data."
+            cathy_invalid_folder_count_exception: "The catalog contains invalid data."
+            cathy_invalid_signature_exception: "The catalog contains invalid data."
+            cathy_missing_file_table_exception: "A required part of the catalog is missing."
+            cathy_missing_folder_table_exception: "A required part of the catalog is missing."
+            cathy_short_header_exception: "The catalog ended before all expected data could be read."
+            cathy_truncated_extended_version_exception: "The catalog ended before all expected data could be read."
+            cathy_truncated_file_size_exception: "The catalog ended before all expected data could be read."
+            cathy_truncated_file_timestamp_exception: "The catalog ended before all expected data could be read."
+            cathy_truncated_folder_record_exception: "The catalog ended before all expected data could be read."
+            cathy_truncated_parent_id_exception: "The catalog ended before all expected data could be read."
+            cathy_truncated_wide_file_size_exception: "The catalog ended before all expected data could be read."
+            cathy_truncated_wide_parent_id_exception: "The catalog ended before all expected data could be read."

@@ -1,0 +1,21 @@
+exceptions:
+  sky_cd:
+    plugin:
+      file_format:
+        cathy:
+          exceptions:
+            cathy_empty_catalog_exception: "Kataloge nėra tinkamų įrašų."
+            cathy_incompatible_version_exception: "Katalogo formatas arba versija nepalaikoma."
+            cathy_invalid_file_count_exception: "Kataloge yra netinkamų duomenų."
+            cathy_invalid_folder_count_exception: "Kataloge yra netinkamų duomenų."
+            cathy_invalid_signature_exception: "Kataloge yra netinkamų duomenų."
+            cathy_missing_file_table_exception: "Trūksta būtinos katalogo dalies."
+            cathy_missing_folder_table_exception: "Trūksta būtinos katalogo dalies."
+            cathy_short_header_exception: "Katalogas baigėsi anksčiau, nei perskaitomi visi numatyti duomenys."
+            cathy_truncated_extended_version_exception: "Katalogas baigėsi anksčiau, nei perskaitomi visi numatyti duomenys."
+            cathy_truncated_file_size_exception: "Katalogas baigėsi anksčiau, nei perskaitomi visi numatyti duomenys."
+            cathy_truncated_file_timestamp_exception: "Katalogas baigėsi anksčiau, nei perskaitomi visi numatyti duomenys."
+            cathy_truncated_folder_record_exception: "Katalogas baigėsi anksčiau, nei perskaitomi visi numatyti duomenys."
+            cathy_truncated_parent_id_exception: "Katalogas baigėsi anksčiau, nei perskaitomi visi numatyti duomenys."
+            cathy_truncated_wide_file_size_exception: "Katalogas baigėsi anksčiau, nei perskaitomi visi numatyti duomenys."
+            cathy_truncated_wide_parent_id_exception: "Katalogas baigėsi anksčiau, nei perskaitomi visi numatyti duomenys."
