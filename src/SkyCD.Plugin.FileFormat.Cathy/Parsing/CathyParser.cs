@@ -55,13 +55,13 @@ public static class CathyParser
 
         if (stream.Length - stream.Position < 4)
         {
-            throw new CathyCorruptHeaderException("File is too small to contain a valid Cathy header.");
+            throw new CathyShortHeaderException();
         }
 
         var magic = reader.ReadUInt32();
         if (magic == 0 || (magic % Modus) != MagicBase)
         {
-            throw new CathyCorruptHeaderException($"Invalid magic number: {magic}. Expected Cathy catalog signature.");
+            throw new CathyInvalidSignatureException(magic);
         }
 
         var baseVersion = (short)(magic / Modus);
@@ -71,7 +71,7 @@ public static class CathyParser
         {
             if (stream.Position + 2 > stream.Length)
             {
-                throw new CathyCorruptHeaderException("Premature EOF while reading Cathy extended version.");
+                throw new CathyTruncatedExtendedVersionException();
             }
             version = reader.ReadInt16();
         }
@@ -166,13 +166,13 @@ public static class CathyParser
         // Folders list
         if (stream.Position + 4 > stream.Length)
         {
-            throw new CathyInvalidCatalogDataException("Unexpected end of file before folders table.");
+            throw new CathyMissingFolderTableException();
         }
 
         var folderCount = reader.ReadInt32();
         if (folderCount < 0 || folderCount > 10_000_000)
         {
-            throw new CathyInvalidCatalogDataException($"Invalid folder count: {folderCount}.");
+            throw new CathyInvalidFolderCountException(folderCount);
         }
 
         var folders = new List<CathyFolderRecord>(Math.Min(folderCount, 65536));
@@ -191,7 +191,7 @@ public static class CathyParser
             {
                 if (stream.Position + 12 > stream.Length)
                 {
-                    throw new CathyInvalidCatalogDataException($"Premature EOF reading folder record {i}.");
+                    throw new CathyTruncatedFolderRecordException(i);
                 }
                 filesInFolder = reader.ReadInt32();
                 folderTotalSize = reader.ReadDouble();
@@ -203,13 +203,13 @@ public static class CathyParser
         // File list
         if (stream.Position + 4 > stream.Length)
         {
-            throw new CathyInvalidCatalogDataException("Unexpected end of file before files table.");
+            throw new CathyMissingFileTableException();
         }
 
         var fileCount = reader.ReadInt32();
         if (fileCount < 0 || fileCount > 50_000_000)
         {
-            throw new CathyInvalidCatalogDataException($"Invalid file count: {fileCount}.");
+            throw new CathyInvalidFileCountException(fileCount);
         }
 
         var entries = new List<CathyFileEntry>(Math.Min(fileCount, 65536));
@@ -217,7 +217,7 @@ public static class CathyParser
         {
             if (stream.Position + 4 > stream.Length)
             {
-                throw new CathyInvalidCatalogDataException($"Premature EOF reading file entry {i} timestamp.");
+                throw new CathyTruncatedFileTimestampException(i);
             }
 
             var rawDate = reader.ReadUInt32();
@@ -239,7 +239,7 @@ public static class CathyParser
             {
                 if (stream.Position + 8 > stream.Length)
                 {
-                    throw new CathyInvalidCatalogDataException($"Premature EOF reading file entry {i} size (8 bytes).");
+                    throw new CathyTruncatedWideFileSizeException(i);
                 }
                 size = reader.ReadInt64();
             }
@@ -247,7 +247,7 @@ public static class CathyParser
             {
                 if (stream.Position + 4 > stream.Length)
                 {
-                    throw new CathyInvalidCatalogDataException($"Premature EOF reading file entry {i} size (4 bytes).");
+                    throw new CathyTruncatedFileSizeException(i);
                 }
                 size = reader.ReadInt32();
             }
@@ -257,7 +257,7 @@ public static class CathyParser
             {
                 if (stream.Position + 4 > stream.Length)
                 {
-                    throw new CathyInvalidCatalogDataException($"Premature EOF reading file entry {i} parent folder ID (4 bytes).");
+                    throw new CathyTruncatedWideParentIdException(i);
                 }
                 parentFolderId = reader.ReadInt32();
             }
@@ -265,7 +265,7 @@ public static class CathyParser
             {
                 if (stream.Position + 2 > stream.Length)
                 {
-                    throw new CathyInvalidCatalogDataException($"Premature EOF reading file entry {i} parent folder ID (2 bytes).");
+                    throw new CathyTruncatedParentIdException(i);
                 }
                 parentFolderId = reader.ReadUInt16();
             }

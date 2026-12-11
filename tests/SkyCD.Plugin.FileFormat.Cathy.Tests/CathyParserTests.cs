@@ -58,7 +58,7 @@ public class CathyParserTests
         var bytes = new byte[] { 0x11, 0x22, 0x33, 0x44 };
         using var ms = new MemoryStream(bytes);
 
-        Assert.Throws<CathyCorruptHeaderException>(() => CathyParser.Parse(ms));
+        Assert.ThrowsAny<CathyCorruptHeaderException>(() => CathyParser.Parse(ms));
     }
 
     [Fact]
