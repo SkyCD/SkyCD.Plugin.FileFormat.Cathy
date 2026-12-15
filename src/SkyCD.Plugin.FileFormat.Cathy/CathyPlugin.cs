@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using SkyCD.SDK.Properties;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -18,7 +19,7 @@ namespace SkyCD.Plugin.FileFormat.Cathy;
 /// </summary>
 public sealed class CathyPlugin : IFileReader, IContentAwareFileFormatCapability
 {
-    public CathyPlugin(ITranslationRegistry registry)
+    public CathyPlugin(ITranslationService registry)
     {
         ArgumentNullException.ThrowIfNull(registry);
         registry.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(CathyPlugin).Assembly,
