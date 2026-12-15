@@ -11,7 +11,7 @@ namespace SkyCD.Plugin.FileFormat.Cathy.Tests;
 
 public sealed class ReaderTests
 {
-    private readonly CathyPlugin reader = new(new RecordingTranslationRegistry());
+    private readonly CathyPlugin reader = new(new RecordingTranslationService());
 
     [Fact]
     public async Task ImportsRecordsWithKnownParentsAndSummary()
