@@ -80,5 +80,3 @@ Not supported:
       dotnet test tests/SkyCD.Plugin.FileFormat.Cathy.Tests/SkyCD.Plugin.FileFormat.Cathy.Tests.csproj -c Release
 
   The tests write their own synthetic `.caf` files, so running them needs no Cathy installation.
-
-Licensed under [MIT](LICENSE). Bundled dependencies retain their own licenses.
