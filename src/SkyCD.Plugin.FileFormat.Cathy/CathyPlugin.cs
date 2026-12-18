@@ -76,7 +76,7 @@ public sealed class CathyPlugin : IFileReader, IContentAwareFileFormatCapability
                 ParentId = node.ParentId,
                 Path = node.FullPath,
                 Size = node.Size,
-                Properties = properties
+                Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties)
             };
         }
     }
