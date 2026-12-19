@@ -9,12 +9,12 @@
         <Nullable>enable</Nullable>
         <Company>SkyCD</Company>
         <Authors>SkyCD</Authors>
-        <AssemblyTitle>Cathy Disk Catalog</AssemblyTitle>
+        <AssemblyTitle>Cathy Fileformats (readonly)</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
         <Version>0.1.5</Version>
         <PackageId>SkyCD.Plugin.FileFormat.Cathy</PackageId>
-        <Description>Import Cathy disk catalogs (.caf).</Description>
+        <Description>Open Cathy disk catalogs (.caf) in read-only mode.</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.FileFormat.Cathy</PackageProjectUrl>
