@@ -1,4 +1,6 @@
+using System.Threading.Tasks;
 using SkyCD.SDK.Services;
+using SkyCD.SDK.Models;
 using SkyCD.SDK.Properties;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.Capabilities.Catalog;
@@ -44,13 +46,17 @@ public sealed class CathyPlugin : IFileReader, IContentAwareFileFormatCapability
         return CathyParser.IsCathyStream(stream);
     }
 
-    public FileReadResult ReadAsync(string sourcePath, CancellationToken cancellationToken = default)
+    public async Task ReadAsync(string sourcePath, ICatalog catalog, CancellationToken cancellationToken = default)
     {
         var metadata = new Dictionary<string, object?>(StringComparer.Ordinal);
-        return new FileReadResult(ReadRecordsAsync(sourcePath, metadata, cancellationToken), metadata);
+        await catalog.Items.ReplaceAsync(ReadRecordsAsync(sourcePath, metadata, cancellationToken), cancellationToken);
+        foreach (var (name, value) in metadata)
+        {
+            catalog.Properties[name] = value;
+        }
     }
 
-    private static async IAsyncEnumerable<CatalogRecord> ReadRecordsAsync(
+    private static async IAsyncEnumerable<CatalogItem> ReadRecordsAsync(
         string sourcePath, Dictionary<string, object?> metadata, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -69,9 +75,9 @@ public sealed class CathyPlugin : IFileReader, IContentAwareFileFormatCapability
             if (node.ModifiedDate is { } modifiedDate)
                 properties[KnownPropertyKeys.LastWriteTime] = modifiedDate;
 
-            yield return new CatalogRecord(node.Id, node.Name,
-                node.ParentId is null ? CatalogRecordKind.Media
-                    : node.IsDirectory ? CatalogRecordKind.Folder : CatalogRecordKind.File)
+            yield return new CatalogItem(node.Id, node.Name,
+                node.ParentId is null ? CatalogItemKind.Media
+                    : node.IsDirectory ? CatalogItemKind.Folder : CatalogItemKind.File)
             {
                 ParentId = node.ParentId,
                 Path = node.FullPath,

@@ -1,4 +1,6 @@
+using SkyCD.Testing;
 using System.IO;
+using SkyCD.SDK.Models;
 using System.Linq;
 using System.Threading.Tasks;
 using SkyCD.Plugin.FileFormat.Cathy.Exceptions;
@@ -20,15 +22,16 @@ public sealed class ReaderTests
         var path = workspace.GetPath("sample.caf");
         await File.WriteAllBytesAsync(path, CathyTestHelper.CreateSampleCaf());
 
-        var result = reader.ReadAsync(path);
-        var rows = await result.Records.ToListAsync();
-        var media = Assert.Single(rows, row => row.Kind == CatalogRecordKind.Media);
+        using var result = new InMemoryCatalogRepository();
+        await reader.ReadAsync(path, result);
+        var rows = await result.Items.GetAll().ToListAsync();
+        var media = Assert.Single(rows, row => row.Kind == CatalogItemKind.Media);
         Assert.Equal(4, rows.Count);
-        Assert.Contains(rows, row => row.Kind == CatalogRecordKind.Folder && row.ParentId == media.Id);
-        Assert.Contains(rows, row => row.Kind == CatalogRecordKind.File && row.Size > 0);
+        Assert.Contains(rows, row => row.Kind == CatalogItemKind.Folder && row.ParentId == media.Id);
+        Assert.Contains(rows, row => row.Kind == CatalogItemKind.File && row.Size > 0);
         Assert.All(rows.Where(row => row != media),
             row => Assert.Contains(rows, parent => parent.Id == row.ParentId));
-        Assert.IsType<CathyImportSummary>(result.Metadata["importSummary"]);
+        Assert.IsType<CathyImportSummary>(result.Properties["importSummary"]);
     }
 
     [Fact]
@@ -38,7 +41,7 @@ public sealed class ReaderTests
         var path = workspace.GetPath("sample.caf");
         await File.WriteAllBytesAsync(path, [0]);
 
-        var result = reader.ReadAsync(path);
-        await Assert.ThrowsAsync<CathyShortHeaderException>(async () => await result.Records.ToListAsync());
+        using var result = new InMemoryCatalogRepository();
+        await Assert.ThrowsAsync<CathyShortHeaderException>(() => reader.ReadAsync(path, result));
     }
 }
