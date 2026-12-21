@@ -1,11 +1,11 @@
 using SkyCD.Testing;
 using System.IO;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog.Items;
 using System.Linq;
 using System.Threading.Tasks;
 using SkyCD.Plugin.FileFormat.Cathy.Exceptions;
 using SkyCD.Plugin.FileFormat.Cathy.Models;
-using SkyCD.SDK.Capabilities.Catalog;
+
 using SkyCD.TestSupport;
 using Xunit;
 
