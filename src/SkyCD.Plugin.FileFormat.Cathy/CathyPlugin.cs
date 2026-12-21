@@ -1,15 +1,17 @@
 using System.Threading.Tasks;
-using SkyCD.SDK.Services;
-using SkyCD.SDK.Models;
-using SkyCD.SDK.Properties;
 using SkyCD.SDK.Localization;
-using SkyCD.SDK.Capabilities.Catalog;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
+using SkyCD.SDK.Database.Catalog.Properties;
+
 using System.Runtime.CompilerServices;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
-using SkyCD.SDK.Capabilities.FileFormats;
+using SkyCD.SDK.FileFormats;
+using SkyCD.SDK.FileFormats.Detection;
+using SkyCD.SDK.FileFormats.Reading;
 using SkyCD.Plugin.FileFormat.Cathy.Exceptions;
 using SkyCD.Plugin.FileFormat.Cathy.Import;
 using SkyCD.Plugin.FileFormat.Cathy.Parsing;
@@ -19,7 +21,7 @@ namespace SkyCD.Plugin.FileFormat.Cathy;
 /// <summary>
 /// File format capability plugin for importing Cathy disk catalog (.caf) files.
 /// </summary>
-public sealed class CathyPlugin : IFileReader, IContentAwareFileFormatCapability
+public sealed class CathyPlugin : IFileReaderCapability, IContentAwareFileFormatCapability
 {
     public CathyPlugin(ITranslationService registry)
     {
@@ -82,7 +84,7 @@ public sealed class CathyPlugin : IFileReader, IContentAwareFileFormatCapability
                 ParentId = node.ParentId,
                 Path = node.FullPath,
                 Size = node.Size,
-                Properties = new SkyCD.SDK.Properties.PropertiesCollection(properties)
+                Properties = new SkyCD.SDK.Database.Catalog.Properties.PropertiesCollection(properties)
             };
         }
     }

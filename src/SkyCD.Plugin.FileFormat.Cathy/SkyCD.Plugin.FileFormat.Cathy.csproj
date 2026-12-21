@@ -12,7 +12,7 @@
         <AssemblyTitle>Cathy Fileformats (readonly)</AssemblyTitle>
     </PropertyGroup>
     <PropertyGroup>
-        <Version>0.1.5</Version>
+        <Version>0.1.6</Version>
         <PackageId>SkyCD.Plugin.FileFormat.Cathy</PackageId>
         <Description>Open Cathy disk catalogs (.caf) in read-only mode.</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
